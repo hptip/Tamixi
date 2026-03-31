@@ -1,0 +1,33 @@
+# ===========================================
+# Render Blueprint - TaMixi Driver Management System
+# https://render.com/docs/blueprint-spec
+# ===========================================
+
+services:
+  # Web Service - Backend API + Static Frontend
+  - type: web
+    name: tamixi
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm install && npm run build && cd server && npm install
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tamixi-db
+          property: connectionString
+
+databases:
+  # PostgreSQL Database (Free tier: 256MB storage, expires after 90 days)
+  - name: tamixi-db
+    region: singapore
+    plan: free
+    databaseName: tamixi
+    user: tamixi_user
+    ipAllowList: []
